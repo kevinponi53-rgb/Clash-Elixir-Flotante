@@ -1,0 +1,42 @@
+
+name: Crear APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [principal]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extraer archivos
+        run: |
+          mkdir proyecto
+          unzip -q Proyecto_Elixir_Flotante_Clash.zip -d proyecto
+          ls -R proyecto
+
+      - name: Compilar APK
+        run: |
+          cd proyecto/ClashElixirFloating
+          gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Clash-Elixir-Flotante
+          path: proyecto/ClashElixirFloating/app/build/outputs/apk/debug/app-debug.apk
